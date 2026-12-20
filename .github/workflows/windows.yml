@@ -144,16 +144,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup
-        uses: ./.github/workflows/setup
-        with:
-          key: Windows-${{ matrix.os.arch }}-${{ matrix.os.program }}
-          version: ${{ inputs.cpm-cache-version }}
-
-      - name: Load payload environment
-        shell: bash
-        run: . ./.ci/fj/load-env.sh
-
       - name: Set up MSVC
         uses: Eden-CI/msvc-dev-cmd@master
         with:
@@ -164,6 +154,24 @@ jobs:
         with:
           version: 23
           env: true
+
+
+      # needed to prevent toolset version mismatches in pcm files
+      - name: Set sccache GHA version
+        shell: bash
+        run: |
+          clang-cl -print-effective-triple
+          echo "SCCACHE_GHA_VERSION=$(clang-cl -print-effective-triple)" >> "$GITHUB_ENV"
+
+      - name: Setup
+        uses: ./.github/workflows/setup
+        with:
+          key: Windows-${{ matrix.os.arch }}-${{ matrix.os.program }}
+          version: ${{ inputs.cpm-cache-version }}
+
+      - name: Load payload environment
+        shell: bash
+        run: . ./.ci/fj/load-env.sh
 
       - name: Check LLVM/Clang
         shell: bash
